@@ -10,20 +10,22 @@ button_input.checked = true
 button_label.appendChild(button_input)
 button_div.appendChild(button_label)
 
+//time of a page load
+let loadTime = Date.now()
 
-if (navigator.userAgent.includes("Android")) {
+if (navigator.userAgent.search(/iphone|android/i) !== -1) {
     //For android
     let ai_answer_andr;
 
     let iId = setInterval(() => {
         ai_answer_andr = document.querySelectorAll("#rso > div:has(div[role='heading'][aria-level='2'], span[role='heading'][aria-level='2'])")
 
-        if (ai_answer_andr && browser.runtime.getFrameId(window) === 0) {
+        if (ai_answer_andr && chrome.runtime.getFrameId(window) === 0) {
             chrome.runtime.sendMessage({});
             hide_elements();
-            clearInterval(iId)
+            if (Date.now() - loadTime >= 1500) clearInterval(iId);
         };
-    }, 20)
+    }, 30)
 
     function hide_elements() {
         //add classes by event
@@ -76,13 +78,13 @@ if (navigator.userAgent.includes("Android")) {
         //"People also ask"
         paa = document.querySelector("#rso > div > div:has(div[class][data-rpos] > div[jsname][data-initq] > div > div[jsname])")
 
-        if ((ai_answer || ai_answer2 || paa) && browser.runtime.getFrameId(window) === 0) {
+        if ((ai_answer || ai_answer2 || paa) && chrome.runtime.getFrameId(window) === 0) {
             chrome.runtime.sendMessage({});
             hide_elements();
             clearInterval(iId)
         };
 
-    }, 20)
+    }, 30)
 
 
     function hide_elements() {
