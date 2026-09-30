@@ -23,7 +23,7 @@ if (navigator.userAgent.search(/iphone|android/i) !== -1) {
         if (ai_answer_andr && chrome.runtime.getFrameId(window) === 0) {
             chrome.runtime.sendMessage({});
             hide_elements();
-            if (Date.now() - loadTime >= 1500) clearInterval(iId);
+            if (Date.now() - loadTime >= 3000) clearInterval(iId);
         };
     }, 30)
 
@@ -108,7 +108,7 @@ if (navigator.userAgent.search(/iphone|android/i) !== -1) {
         button_input.dispatchEvent(new Event('change', { bubbles: false }));
 
         //insert button
-        let insert_in = document.querySelector("div[role='list']")
+        let insert_in = document.querySelector("#main div[role='list']")
         if (!document.querySelector("#hide_button")) {
             insert_in?.prepend(button_div)
         } else {
