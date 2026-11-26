@@ -1,3 +1,9 @@
+"use strict";
+
+//time of a page load
+let loadTime = Date.now()
+let headings, to_hide = [], unhide = [], aiAnswers = [], paaList = [], shortVideoList = [], images = [], thinking = [];
+
 //create button
 let button_div = document.createElement("div")
 button_div.id = "hide_button"
@@ -7,106 +13,36 @@ button_label.innerText = "Hide "
 let button_input = document.createElement("input")
 button_input.type = "checkbox"
 button_input.checked = true
+button_label.classList.add("checked")
 button_label.appendChild(button_input)
 button_div.appendChild(button_label)
+if (navigator.userAgent.search(/iphone|android/i) !== -1) button_label.classList.add("android");
 
-//time of a page load
-let loadTime = Date.now()
 
-if (navigator.userAgent.search(/iphone|android/i) !== -1) {
-    //For android or iphone
-    let ai_answer_andr;
-
-    let iId = setInterval(() => {
-        ai_answer_andr = document.querySelectorAll("#rso > div:has(div[role='heading'][aria-level='2'], span[role='heading'][aria-level='2'])")
-
-        if (ai_answer_andr && chrome.runtime.getFrameId(window) === 0) {
-            chrome.runtime.sendMessage({});
-            hide_elements();
-            if (Date.now() - loadTime >= 3000) clearInterval(iId);
-        };
-    }, 30)
-
-    function hide_elements() {
-        //add classes by event
-        button_input.addEventListener("change", () => {
-            let headings = ["AI Overview", "People also ask", "People also search for"]
-            if (button_input.checked) {
-                for (let el of ai_answer_andr) {
-                    if (headings.includes(
-                        el.querySelector("div[role='heading'][aria-level='2']")?.textContent
-                    ) || headings.includes(
-                        el.querySelector("span[role='heading'][aria-level='2']")?.textContent
-                    )) {
-                        el?.classList.add("hidden")
-                    }
-                }
-                button_label.classList.add("checked")
-            } else {
-                for (let el of ai_answer_andr) {
-                    if (headings.includes(
-                        el.querySelector("div[role='heading'][aria-level='2']")?.textContent
-                    ) || headings.includes(
-                        el.querySelector("span[role='heading'][aria-level='2']")?.textContent
-                    )) {
-                        el?.classList.remove("hidden")
-                    }
-                }
-                button_label.classList.remove("checked")
-            }
-        })
-        button_input.dispatchEvent(new Event('change', { bubbles: true }));
-
-        let insert_in_andr = document.querySelector("#main div[role=list]:has(div[role='listitem'])")
-        if (!document.querySelector("#hide_button")) {
-            insert_in_andr?.prepend(button_div)
-            button_label.classList.add("android")
-        } else {
-            document?.querySelector("#hide_button").replaceWith(button_div)
+//init storage
+let types = ["paaList", "shortVideoList", "aiAnswers", "images", "thinking", "pasf", "pasfBottom"]
+chrome.storage.local.get().then((data) => {
+    for (let t of types) {
+        if (data[t] === undefined) {
+            chrome.storage.local.set({[t]: {hide: true}})
         }
     }
-
-} else {
-    //For other platforms
-    let paa, paa2, ai_answer, middle_ai_answer, tarf, to_hide;
-
-    let iId = setInterval(() => {
-
-        ai_answer = document.querySelector("#rcnt > style + div > div[data-hveid]")
-        middle_ai_answer = document.querySelector("#rso > div > div:has(#m-x-content svg[aria-hidden='true'] ~ div[role='heading'])[class]")
-        //"People also ask"
-        paa = document.querySelector("#rso > div > div:has(div[class][data-rpos] > div[jsname][data-initq] > div > div[jsname])")
-        paa2 = document.querySelectorAll("#rso > div:has(div[role='heading'][aria-level='2'], span[role='heading'][aria-level='2'])")
-        //empty "these are results for"
-        tarf = document.querySelector("#rcnt > style + div[class] > div[class]:has(div[data-hb][data-vcap]):not(:has(dynamic-visibility-control))")
-        to_hide = [ai_answer, middle_ai_answer, paa, tarf]
-
-        if ((ai_answer || middle_ai_answer || paa) && chrome.runtime.getFrameId(window) === 0) {
-            chrome.runtime.sendMessage({});
-            hide_elements();
-            clearInterval(iId)
-        };
-
-    }, 30)
+})
 
 
-    function hide_elements() {
-        //add classes by event
-        button_input.addEventListener("change", () => {
-            if (button_input.checked) {
-                for (let t of to_hide) {
-                    t?.classList.add("hidden")
-                }
-                button_label.classList.add("checked")
-            } else {
-                for (let t of to_hide) {
-                    t?.classList.remove("hidden")
-                }
-                button_label.classList.remove("checked")
-            }
-        })
-        button_input.dispatchEvent(new Event('change', { bubbles: false }));
+//add button changes listener
+button_input.addEventListener("change", () => {
+    hide_elements()
+    if (button_input.checked) {
+        button_label.classList.add("checked")
+    } else {
+        button_label.classList.remove("checked")
+    }
+})
 
+
+let iId = setInterval(() => {
+    if (chrome.runtime.getFrameId(window) === 0) {
         //insert button
         let insert_in = document.querySelector("#main div[role='list']")
         if (!document.querySelector("#hide_button")) {
@@ -114,5 +50,58 @@ if (navigator.userAgent.search(/iphone|android/i) !== -1) {
         } else {
             document?.querySelector("#hide_button").replaceWith(button_div)
         }
+        hide_elements();
+        if (Date.now() - loadTime >= 20000) clearInterval(iId);
+    };
+}, 200)
+
+function hide_elements() {
+    chrome.storage.local.get().then((data) => {
+        //find elements and change visibility
+        document.querySelectorAll("span[role='heading'], div[role='heading'] > strong, div[role='heading'] > div > div > span").forEach((elm) => {
+            switch (elm.innerText) {
+                case "AI Overview":
+                    if (!elm.closest("#rso div.ULSxyf")?.innerHTML.includes("<span>People also ask</span>")
+                        && !elm.closest("#rso > div")?.innerHTML.includes("<span>People also ask</span>")) {
+                        changeVisibility(elm, data["aiAnswers"]);
+                        changeVisibility(elm, data["aiAnswers"], "#rcnt > div[role='main'] > style + div[jsname]")
+                    }
+                    break;
+                case "Images":
+                    changeVisibility(elm, data["images"])
+                    break;
+                case "Short videos":
+                    changeVisibility(elm, data["shortVideoList"])
+                    break;
+                case "People also ask":
+                    changeVisibility(elm, data["paaList"]);
+                    break;
+                case "People also search for":
+                    debugger;
+                    changeVisibility(elm, data["pasf"]);
+                    changeVisibility(elm, data["pasfBottom"], "#botstuff #bres", true);
+                    break;
+                case "Thinking":
+                    changeVisibility(elm, data["thinking"])
+                    changeVisibility(elm, data["thinking"], "#rcnt > div[role='main'] > style + div[jsname]")
+                    break;
+            }
+        })
+    })
+}
+
+
+function changeVisibility(elm, obj, selector = "#rso div.ULSxyf", specific = false) {
+    let el = elm.closest(selector)
+    let elMob = specific ? undefined : elm.closest("#rso > div") // mobile version
+    if (obj.hide && button_input.checked) {
+        el?.classList.add("hidden")
+        elMob?.classList.add("hidden")
+    } else {
+        el?.classList.remove("hidden");
+        elMob?.classList.remove("hidden");
     }
 }
+
+
+chrome.storage.local.onChanged.addListener(hide_elements)

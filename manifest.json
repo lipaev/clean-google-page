@@ -1,9 +1,9 @@
 {
     "name": "Clean Google Search Page",
-    "version": "1.2.7",
+    "version": "2.0",
     "manifest_version": 3,
     "description": "The extension adds a button that hides the AI answer, 'People also ask' and 'People also search for' sections from a Google search results page.",
-    "permissions": ["scripting", "activeTab"],
+    "permissions": ["scripting", "activeTab", "storage"],
     "icons": {
         "32": "images/icons/Switch 32.png",
         "48": "images/icons/Switch 48.png",
@@ -12,11 +12,14 @@
     "content_scripts": [
         {
             "js": ["content.js"],
-            "matches": ["https://www.google.com/search?*"]
+            "matches": ["https://www.google.com/search?*"],
+            "css": ["styles.css"],
+            "run_at": "document_start"
         }
     ],
-    "background": {
-        "scripts": ["background.js"]
+    "action": {
+        "default_title": "Settings",
+        "default_popup": "popup.html"
     },
     "browser_specific_settings": {
         "gecko": {

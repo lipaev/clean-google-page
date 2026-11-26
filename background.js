@@ -6,5 +6,5 @@ chrome.runtime.onMessage.addListener((message, sender) => {
             "frameIds": [0]
         }
     })
-    console.log("Injected")
+    console.log("CSS are injected")
 })
