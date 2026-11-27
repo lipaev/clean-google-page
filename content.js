@@ -77,9 +77,8 @@ function hide_elements() {
                     changeVisibility(elm, data["paaList"]);
                     break;
                 case "People also search for":
-                    debugger;
                     changeVisibility(elm, data["pasf"]);
-                    changeVisibility(elm, data["pasfBottom"], "#botstuff #bres", true);
+                    changeVisibility(elm, data["pasfBottom"], "#botstuff #bres", "#botstuff #bres");
                     break;
                 case "Thinking":
                     changeVisibility(elm, data["thinking"])
@@ -91,15 +90,17 @@ function hide_elements() {
 }
 
 
-function changeVisibility(elm, obj, selector = "#rso div.ULSxyf", specific = false) {
-    let el = elm.closest(selector)
-    let elMob = specific ? undefined : elm.closest("#rso > div") // mobile version
+function changeVisibility(elm, obj, selector = "#rso div.ULSxyf", mobile = "#rso > div") {
+    let el;
+    if (navigator.userAgent.search(/iphone|android/i) !== -1) {
+        el = elm.closest(mobile) // mobile version
+    } else {
+        el = elm.closest(selector)
+    }
     if (obj.hide && button_input.checked) {
         el?.classList.add("hidden")
-        elMob?.classList.add("hidden")
     } else {
         el?.classList.remove("hidden");
-        elMob?.classList.remove("hidden");
     }
 }
 
