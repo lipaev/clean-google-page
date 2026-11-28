@@ -64,7 +64,7 @@ function hide_elements() {
                     if (!elm.closest("#rso div.ULSxyf")?.innerHTML.includes("<span>People also ask</span>")
                         && !elm.closest("#rso > div")?.innerHTML.includes("<span>People also ask</span>")) {
                         changeVisibility(elm, data["aiAnswers"]);
-                        changeVisibility(elm, data["aiAnswers"], "#rcnt > div[role='main'] > style + div[jsname]")
+                        changeVisibility(elm, data["aiAnswers"], "#rcnt > div[role='main'] > style + div[jsname] > div[data-hveid]")
                     }
                     break;
                 case "Images":
